@@ -111,6 +111,30 @@ class KeywordFilterBackendTest(TestCase):
 
         self.assertEqual(result, [entry])
 
+    def test_none_title_still_matches_summary(self):
+        backend = self._make_backend(["python"])
+        entry = make_entry(title=None, summary="Python news")
+
+        self.assertEqual(backend.filter_entries([entry], self.feed), [entry])
+
+    def test_none_summary_still_matches_title(self):
+        backend = self._make_backend(["python"])
+        entry = make_entry(title="Python news", summary=None)
+
+        self.assertEqual(backend.filter_entries([entry], self.feed), [entry])
+
+    def test_none_fields_do_not_stop_later_entries(self):
+        backend = self._make_backend(["python"])
+        entries = [make_entry(title=None, summary=None), make_entry(title="Python news")]
+
+        self.assertEqual(backend.filter_entries(iter(entries), self.feed), entries[1:])
+
+    def test_no_keywords_preserves_entries_with_none_fields(self):
+        backend = self._make_backend([])
+        entry = make_entry(title=None, summary=None)
+
+        self.assertEqual(backend.filter_entries([entry], self.feed), [entry])
+
     def test_generator_input_returns_a_list(self):
         backend = self._make_backend(["python"])
         entries = (make_entry(title=t) for t in ("Python post", "Java post"))
